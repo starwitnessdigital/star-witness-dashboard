@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Star Witness Digital — Your Cosmic Dashboard</title>
+<meta name="description" content="Free interactive astrology dashboard. Get your Big 3, daily horoscope, compatibility scores, moon phases, mercury retrograde tracker, and tarot readings.">
+<meta property="og:title" content="Star Witness Digital — Your Cosmic Dashboard">
+<meta property="og:description" content="Unlock your cosmic blueprint. Free astrology tools, daily horoscopes, and tarot readings.">
+<meta property="og:type" content="website">
+<!-- Google Analytics Placeholder -->
+<!-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script> -->
+<!-- AdSense Placeholder -->
+<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0a0a1a;--bg2:#12122a;--bg3:#1a1a3e;--surface:#1e1e42;--surface2:#252560;
+--gold:#d4a843;--gold2:#f0c75e;--purple:#8b5cf6;--purple2:#a78bfa;
+--blue:#3b82f6;--cyan:#22d3ee;--pink:#ec4899;--rose:#f43f5e;
+--text:#e8e8f0;--text2:#a0a0c0;--text3:#6b6b8d;
+--radius:16px;--radius-sm:10px;--shadow:0 8px 32px rgba(0,0,0,.4);
+}
+@font-face{font-family:'Inter';font-style:normal;font-weight:300 800;font-display:swap;src:url('https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiJ-Ek-_EeA.woff2') format('woff2');}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.6}
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.stars canvas{width:100%;height:100%}
+#app{position:relative;z-index:1}
+
+/* Header */
+header{text-align:center;padding:2.5rem 1rem 1.5rem;position:relative}
+header::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:200px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.logo{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:700;background:linear-gradient(135deg,var(--gold),var(--gold2),#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.02em}
+.logo-sub{font-size:.85rem;color:var(--text2);letter-spacing:.3em;text-transform:uppercase;margin-top:.25rem}
+
+/* Navigation */
+nav{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;padding:1.25rem 1rem;max-width:900px;margin:0 auto}
+nav button{background:var(--surface);border:1px solid rgba(139,92,246,.2);color:var(--text2);padding:.6rem 1.1rem;border-radius:50px;cursor:pointer;font-size:.8rem;font-weight:500;transition:all .3s;font-family:inherit;white-space:nowrap}
+nav button:hover,nav button.active{background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;border-color:transparent;transform:translateY(-1px);box-shadow:0 4px 20px rgba(139,92,246,.3)}
+
+/* Sections */
+.section{display:none;max-width:1000px;margin:0 auto;padding:1rem}
+.section.active{display:block;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid rgba(139,92,246,.15);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.card-title{font-size:1.1rem;font-weight:600;color:var(--gold);margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+
+/* Sign Cards */
+.sign-card{background:linear-gradient(135deg,var(--bg3),var(--surface));border:1px solid rgba(212,168,67,.2);border-radius:var(--radius);padding:1.5rem;text-align:center;position:relative;overflow:hidden}
+.sign-card::before{content:'';position:absolute;top:-50%;right:-50%;width:100%;height:100%;background:radial-gradient(circle,rgba(212,168,67,.06),transparent);pointer-events:none}
+.sign-symbol{font-size:3rem;margin-bottom:.5rem;filter:drop-shadow(0 0 12px rgba(212,168,67,.3))}
+.sign-name{font-size:1.3rem;font-weight:700;color:var(--gold)}
+.sign-label{font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);margin-bottom:.25rem}
+.sign-desc{font-size:.85rem;color:var(--text2);margin-top:.5rem;line-height:1.5}
+
+/* Form elements */
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.8rem;color:var(--text2);margin-bottom:.35rem;letter-spacing:.05em;text-transform:uppercase;font-weight:500}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+input,select{width:100%;padding:.7rem 1rem;background:var(--bg2);border:1px solid rgba(139,92,246,.2);border-radius:var(--radius-sm);color:var(--text);font-size:.9rem;font-family:inherit;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+select option{background:var(--bg2);color:var(--text)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.5rem;border:none;border-radius:50px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s;font-family:inherit}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0a1a}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(212,168,67,.35)}
+.btn-secondary{background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff}
+.btn-secondary:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(139,92,246,.35)}
+.btn-outline{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.btn-outline:hover{background:var(--gold);color:#0a0a1a}
+
+/* Compatibility Meter */
+.compat-meter{width:100%;height:12px;background:var(--bg);border-radius:6px;overflow:hidden;margin:1rem 0}
+.compat-fill{height:100%;border-radius:6px;transition:width 1s ease;background:linear-gradient(90deg,var(--rose),var(--pink),var(--purple))}
+
+/* Moon Phase */
+.moon-container{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.moon-visual{width:160px;height:160px;position:relative;border-radius:50%}
+.moon-phase-name{font-size:1.4rem;font-weight:700;color:var(--gold)}
+.moon-illumination{font-size:.85rem;color:var(--text2)}
+
+/* Mercury Retrograde */
+.retro-status{text-align:center;padding:2rem}
+.retro-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.5rem;border-radius:50px;font-size:1rem;font-weight:700}
+.retro-safe{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#22c55e}
+.retro-danger{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.3);color:var(--rose)}
+.countdown{font-size:2.5rem;font-weight:800;background:linear-gradient(135deg,var(--purple2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:.75rem 0}
+.countdown-label{font-size:.8rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em}
+
+/* Tarot */
+.tarot-area{display:flex;flex-direction:column;align-items:center;gap:1.5rem;padding:2rem 0}
+.tarot-card-display{width:220px;height:360px;perspective:1000px;cursor:pointer}
+.tarot-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.tarot-inner.flipped{transform:rotateY(180deg)}
+.tarot-front,.tarot-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;flex-direction:column}
+.tarot-front{background:linear-gradient(135deg,var(--bg3),var(--surface2));border:2px solid var(--gold);box-shadow:0 0 30px rgba(212,168,67,.15)}
+.tarot-front::before{content:'';position:absolute;inset:8px;border:1px solid rgba(212,168,67,.3);border-radius:12px}
+.tarot-front .star-pattern{font-size:4rem;opacity:.6}
+.tarot-back{background:linear-gradient(135deg,var(--surface),var(--bg3));border:2px solid var(--purple);transform:rotateY(180deg);padding:1.5rem;text-align:center;box-shadow:0 0 30px rgba(139,92,246,.2)}
+.tarot-card-name{font-size:1rem;font-weight:700;color:var(--gold);margin-top:.5rem}
+.tarot-card-symbol{font-size:3.5rem;margin-bottom:.5rem}
+.tarot-meaning{font-size:.8rem;color:var(--text2);line-height:1.5;margin-top:.75rem}
+
+/* Horoscope */
+.horoscope-sign-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:.75rem;margin-bottom:1.5rem}
+.sign-btn{background:var(--bg2);border:1px solid rgba(139,92,246,.15);border-radius:var(--radius-sm);padding:.75rem .5rem;text-align:center;cursor:pointer;transition:all .3s}
+.sign-btn:hover,.sign-btn.selected{background:var(--surface2);border-color:var(--gold);transform:scale(1.05)}
+.sign-btn .emoji{font-size:1.5rem;display:block;margin-bottom:.25rem}
+.sign-btn .name{font-size:.65rem;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.horoscope-reading{background:linear-gradient(135deg,var(--bg3),var(--surface));border:1px solid rgba(212,168,67,.15);border-radius:var(--radius);padding:2rem;line-height:1.8;position:relative;overflow:hidden}
+.horoscope-reading::before{content:'\201C';position:absolute;top:-.2rem;left:.75rem;font-size:5rem;color:rgba(212,168,67,.1);font-family:Georgia,serif}
+.horoscope-reading p{position:relative;z-index:1;color:var(--text);font-size:.95rem}
+
+/* CTA Banner */
+.cta-banner{background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(212,168,67,.1));border:1px solid rgba(212,168,67,.2);border-radius:var(--radius);padding:1.5rem;text-align:center;margin:2rem 0}
+.cta-banner h3{color:var(--gold);margin-bottom:.5rem;font-size:1.05rem}
+.cta-banner p{color:var(--text2);font-size:.85rem;margin-bottom:1rem}
+.cta-links{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+
+/* Footer */
+footer{text-align:center;padding:2.5rem 1rem;border-top:1px solid rgba(139,92,246,.1);margin-top:2rem}
+footer .brand{color:var(--gold);font-weight:600;font-size:.9rem}
+footer .links{display:flex;gap:1.25rem;justify-content:center;margin-top:.75rem;flex-wrap:wrap}
+footer .links a{color:var(--text3);text-decoration:none;font-size:.8rem;transition:color .2s}
+footer .links a:hover{color:var(--gold)}
+.bro-badge{display:inline-flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid rgba(59,130,246,.3);border-radius:50px;padding:.4rem .9rem;font-size:.75rem;color:var(--cyan);margin-top:.75rem}
+
+/* Zodiac wheel for birth chart */
+.zodiac-wheel{width:280px;height:280px;margin:1.5rem auto;position:relative}
+.zodiac-wheel canvas{width:100%;height:100%}
+
+/* Responsive */
+@media(max-width:640px){
+  .card{padding:1.25rem}
+  .card-grid{grid-template-columns:1fr}
+  nav{gap:.35rem;padding:1rem .5rem}
+  nav button{padding:.5rem .8rem;font-size:.75rem}
+  .sign-card{padding:1.25rem}
+  .horoscope-sign-grid{grid-template-columns:repeat(4,1fr)}
+  .form-row{grid-template-columns:1fr}
+  .countdown{font-size:2rem}
+}
+
+/* Animations */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.animate-pulse{animation:pulse 2s ease infinite}
+.animate-float{animation:float 3s ease infinite}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--purple)}
+
+/* Loading shimmer */
+.shimmer{background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+
+<div class="stars"><canvas id="starsCanvas"></canvas></div>
+
+<div id="app">
+  <header>
+    <div class="logo">Star Witness Digital</div>
+    <div class="logo-sub">Your Cosmic Dashboard</div>
+  </header>
+
+  <nav id="mainNav">
+    <button class="active" data-section="birthchart">Birth Chart</button>
+    <button data-section="horoscope">Daily Horoscope</button>
+    <button data-section="compatibility">Compatibility</button>
+    <button data-section="mercury">Mercury Rx</button>
+    <button data-section="moon">Moon Phase</button>
+    <button data-section="tarot">Tarot Draw</button>
+  </nav>
+
+  <!-- BIRTH CHART -->
+  <section id="birthchart" class="section active">
+    <div class="card">
+      <div class="card-title">&#x2728; Discover Your Big 3</div>
+      <p style="color:var(--text2);font-size:.85rem;margin-bottom:1.25rem">Enter your birth details to reveal your Sun, Moon, and Rising signs — the cosmic trio that defines your personality.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Birth Date</label>
+          <input type="date" id="birthDate" value="1995-06-15">
+        </div>
+        <div class="form-group">
+          <label>Birth Time</label>
+          <input type="time" id="birthTime" value="14:30">
+        </div>
+        <div class="form-group">
+          <label>Birth City</label>
+          <input type="text" id="birthCity" placeholder="e.g. New York" value="">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calculateBirthChart()" style="margin-top:.5rem">Reveal My Chart &#x2192;</button>
+    </div>
+    <div id="birthChartResult" style="display:none">
+      <div class="card-grid" id="big3Cards"></div>
+      <div class="card" style="text-align:center">
+        <canvas id="wheelCanvas" width="560" height="560" style="max-width:280px;height:auto"></canvas>
+      </div>
+      <div class="cta-banner">
+        <h3>Want your full natal chart reading?</h3>
+        <p>Get a comprehensive 20+ page personalized birth chart analysis with planetary placements, house positions, and aspect interpretations.</p>
+        <div class="cta-links">
+          <a href="https://starwitnessdigital.gumroad.com" target="_blank" rel="noopener" class="btn btn-primary">Get Full Reading</a>
+          <a href="https://www.etsy.com/shop/StarWitnessDigital" target="_blank" rel="noopener" class="btn btn-outline">Browse Templates</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DAILY HOROSCOPE -->
+  <section id="horoscope" class="section">
+    <div class="card">
+      <div class="card-title">&#x1F31F; Daily Horoscope</div>
+      <p style="color:var(--text2);font-size:.85rem;margin-bottom:1rem">Select your sign to receive today's cosmic guidance.</p>
+      <div class="horoscope-sign-grid" id="horoscopeGrid"></div>
+    </div>
+    <div id="horoscopeResult" style="display:none">
+      <div class="horoscope-reading" id="horoscopeReading"></div>
+      <div class="cta-banner" style="margin-top:1.5rem">
+        <h3>Level up your daily practice</h3>
+        <p>Our astrology journals and planners help you track transits, set intentions by the moon, and live in alignment with the stars.</p>
+        <div class="cta-links">
+          <a href="https://www.etsy.com/shop/StarWitnessDigital" target="_blank" rel="noopener" class="btn btn-primary">Shop Journals</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPATIBILITY -->
+  <section id="compatibility" class="section">
+    <div class="card">
+      <div class="card-title">&#x1F496; Compatibility Checker</div>
+      <p style="color:var(--text2);font-size:.85rem;margin-bottom:1rem">Select two signs to discover their cosmic chemistry.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Sign</label>
+          <select id="compatSign1"></select>
+        </div>
+        <div class="form-group">
+          <label>Second Sign</label>
+          <select id="compatSign2"></select>
+        </div>
+      </div>
+      <button class="btn btn-secondary" onclick="checkCompatibility()">Check Chemistry &#x2192;</button>
+    </div>
+    <div id="compatResult" style="display:none"></div>
+  </section>
+
+  <!-- MERCURY RETROGRADE -->
+  <section id="mercury" class="section">
+    <div class="card">
+      <div class="card-title">&#x263F;&#xFE0F; Mercury Retrograde Tracker</div>
+      <div class="retro-status" id="retroStatus"></div>
+    </div>
+    <div class="card" id="retroSchedule"></div>
+    <div class="cta-banner">
+      <h3>Survive Mercury Retrograde like a pro</h3>
+      <p>Our Mercury Retrograde Survival Guide covers what to avoid, what to embrace, and sign-by-sign action plans.</p>
+      <div class="cta-links">
+        <a href="https://starwitnessdigital.gumroad.com" target="_blank" rel="noopener" class="btn btn-primary">Get the Guide</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOON PHASE -->
+  <section id="moon" class="section">
+    <div class="card">
+      <div class="card-title">&#x1F319; Current Moon Phase</div>
+      <div class="moon-container" id="moonDisplay"></div>
+    </div>
+    <div class="card" id="moonDetails"></div>
+    <div class="cta-banner">
+      <h3>Align your life with the lunar cycle</h3>
+      <p>Our Moon Phase Planner helps you set intentions at the New Moon and release at the Full Moon — every month of the year.</p>
+      <div class="cta-links">
+        <a href="https://www.etsy.com/shop/StarWitnessDigital" target="_blank" rel="noopener" class="btn btn-primary">Shop Planners</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAROT -->
+  <section id="tarot" class="section">
+    <div class="card">
+      <div class="card-title">&#x1F0CF; Daily Tarot Draw</div>
+      <p style="color:var(--text2);font-size:.85rem;margin-bottom:.5rem">Focus on your question, then click the card to reveal your daily guidance.</p>
+    </div>
+    <div class="tarot-area">
+      <div class="tarot-card-display" onclick="drawTarot()">
+        <div class="tarot-inner" id="tarotInner">
+          <div class="tarot-front">
+            <div class="star-pattern animate-float">&#x2726;</div>
+            <div style="color:var(--gold);font-size:.75rem;text-transform:uppercase;letter-spacing:.2em;margin-top:.5rem">Tap to Draw</div>
+          </div>
+          <div class="tarot-back" id="tarotBack">
+            <div class="tarot-card-symbol" id="tarotSymbol"></div>
+            <div class="tarot-card-name" id="tarotName"></div>
+            <div class="tarot-meaning" id="tarotMeaning"></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-outline" onclick="resetTarot()">Draw Again</button>
+    </div>
+    <div class="cta-banner">
+      <h3>Deepen your tarot practice</h3>
+      <p>Our printable tarot journal and cheat sheets make learning the cards intuitive and fun.</p>
+      <div class="cta-links">
+        <a href="https://starwitnessdigital.gumroad.com" target="_blank" rel="noopener" class="btn btn-primary">Tarot Resources</a>
+        <a href="https://www.etsy.com/shop/StarWitnessDigital" target="_blank" rel="noopener" class="btn btn-outline">Etsy Shop</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="brand">Star Witness Digital</div>
+    <div class="bro-badge">&#x1F4AA; Also check out <a href="#" style="color:var(--cyan);text-decoration:none;margin-left:4px" target="_blank">Bro Charts</a> — Astrology for the boys</div>
+    <div class="links">
+      <a href="https://starwitnessdigital.gumroad.com" target="_blank" rel="noopener">Gumroad</a>
+      <a href="https://www.etsy.com/shop/StarWitnessDigital" target="_blank" rel="noopener">Etsy</a>
+      <a href="https://x.com/StarWitnessDigi" target="_blank" rel="noopener">X / Twitter</a>
+      <a href="https://tiktok.com/@starwitnessdigital" target="_blank" rel="noopener">TikTok</a>
+      <a href="https://pinterest.com/starwitnessdigital" target="_blank" rel="noopener">Pinterest</a>
+    </div>
+    <p style="color:var(--text3);font-size:.7rem;margin-top:1rem">&copy; 2026 Star Witness Digital. For entertainment purposes. Not a substitute for professional advice.</p>
+  </footer>
+</div>
+
+<script>
+// ===== DATA =====
+const SIGNS = [
+  {name:'Aries',symbol:'\u2648',emoji:'&#x2648;',dates:'Mar 21 – Apr 19',element:'Fire',modality:'Cardinal',ruler:'Mars',traits:['Bold','Ambitious','Energetic','Competitive']},
+  {name:'Taurus',symbol:'\u2649',emoji:'&#x2649;',dates:'Apr 20 – May 20',element:'Earth',modality:'Fixed',ruler:'Venus',traits:['Reliable','Patient','Sensual','Stubborn']},
+  {name:'Gemini',symbol:'\u264A',emoji:'&#x264A;',dates:'May 21 – Jun 20',element:'Air',modality:'Mutable',ruler:'Mercury',traits:['Curious','Adaptable','Witty','Restless']},
+  {name:'Cancer',symbol:'\u264B',emoji:'&#x264B;',dates:'Jun 21 – Jul 22',element:'Water',modality:'Cardinal',ruler:'Moon',traits:['Nurturing','Intuitive','Emotional','Protective']},
+  {name:'Leo',symbol:'\u264C',emoji:'&#x264C;',dates:'Jul 23 – Aug 22',element:'Fire',modality:'Fixed',ruler:'Sun',traits:['Charismatic','Generous','Dramatic','Proud']},
+  {name:'Virgo',symbol:'\u264D',emoji:'&#x264D;',dates:'Aug 23 – Sep 22',element:'Earth',modality:'Mutable',ruler:'Mercury',traits:['Analytical','Helpful','Perfectionist','Practical']},
+  {name:'Libra',symbol:'\u264E',emoji:'&#x264E;',dates:'Sep 23 – Oct 22',element:'Air',modality:'Cardinal',ruler:'Venus',traits:['Diplomatic','Harmonious','Social','Indecisive']},
+  {name:'Scorpio',symbol:'\u264F',emoji:'&#x264F;',dates:'Oct 23 – Nov 21',element:'Water',modality:'Fixed',ruler:'Pluto',traits:['Intense','Passionate','Resourceful','Secretive']},
+  {name:'Sagittarius',symbol:'\u2650',emoji:'&#x2650;',dates:'Nov 22 – Dec 21',element:'Fire',modality:'Mutable',ruler:'Jupiter',traits:['Adventurous','Optimistic','Philosophical','Blunt']},
+  {name:'Capricorn',symbol:'\u2651',emoji:'&#x2651;',dates:'Dec 22 – Jan 19',element:'Earth',modality:'Cardinal',ruler:'Saturn',traits:['Disciplined','Ambitious','Responsible','Reserved']},
+  {name:'Aquarius',symbol:'\u2652',emoji:'&#x2652;',dates:'Jan 20 – Feb 18',element:'Air',modality:'Fixed',ruler:'Uranus',traits:['Innovative','Independent','Humanitarian','Rebellious']},
+  {name:'Pisces',symbol:'\u2653',emoji:'&#x2653;',dates:'Feb 19 – Mar 20',element:'Water',modality:'Mutable',ruler:'Neptune',traits:['Empathetic','Dreamy','Creative','Escapist']}
+];
+
+const ELEMENT_COLORS = {Fire:'#ef4444',Earth:'#22c55e',Air:'#60a5fa',Water:'#22d3ee'};
+
+// Compatibility matrix (0-100) symmetric
+const COMPAT = [
+  [50,60,75,45,90,55,70,55,95,50,75,55],//Ari
+  [60,50,40,85,55,90,65,85,40,90,45,80],//Tau
+  [75,40,50,55,70,55,90,45,75,40,90,55],//Gem
+  [45,85,55,50,45,75,55,90,35,65,50,90],//Can
+  [90,55,70,45,50,60,80,50,85,40,65,50],//Leo
+  [55,90,55,75,60,50,55,70,50,90,55,65],//Vir
+  [70,65,90,55,80,55,50,60,75,55,85,50],//Lib
+  [55,85,45,90,50,70,60,50,55,80,50,85],//Sco
+  [95,40,75,35,85,50,75,55,50,45,80,50],//Sag
+  [50,90,40,65,40,90,55,80,45,50,55,70],//Cap
+  [75,45,90,50,65,55,85,50,80,55,50,60],//Aqu
+  [55,80,55,90,50,65,50,85,50,70,60,50] //Pis
+];
+
+// Horoscope templates by element
+const HOROSCOPE_TEMPLATES = {
+  Fire: [
+    "The stars are igniting your inner fire today. {name}, you'll feel a surge of confidence that propels you toward a goal you've been circling for weeks. Trust that impulse — it's cosmically backed. A conversation after midday could open doors you didn't know existed. Stay bold, stay honest.",
+    "Today's cosmic energy asks you to channel your passion with precision, {name}. Rather than scattering your energy across ten projects, pour it into the one that matters most. The universe rewards focused intensity right now. An unexpected message this evening hints at a new adventure.",
+    "Your ruling planet is in a powerful alignment today, {name}. This is a moment to step into leadership — even if it feels uncomfortable. The people around you are looking for someone to take charge, and the stars say that someone is you. Own it."
+  ],
+  Earth: [
+    "Patience has been your superpower lately, {name}, and today it pays off. A slow-building opportunity reaches a tipping point. Financial or material matters look favorable — but read the fine print before committing. Your grounded energy is magnetic right now; others are drawn to your stability.",
+    "The cosmos encourages you to reconnect with your physical world today, {name}. Whether that means a walk in nature, cooking something nourishing, or organizing your space — the act of grounding will unlock clarity. A practical solution to a lingering problem arrives by evening.",
+    "Today brings a reality check that's actually a gift, {name}. Something you thought was solid needs one small adjustment. Make it without hesitation. Your ability to adapt while staying rooted is rare, and it's exactly what this moment requires."
+  ],
+  Air: [
+    "Your mind is electric today, {name}. Ideas are flowing faster than you can capture them — keep a notes app handy. A social connection sparks something brilliant, possibly a collaboration that could grow into something meaningful. Follow the thread of your curiosity; it leads somewhere lucrative.",
+    "Communication is your superpower today, {name}. Whether you're writing, speaking, or simply listening, you have the rare ability to say exactly what people need to hear. Use this gift intentionally. A message received today could shift your perspective on a relationship.",
+    "The cosmos is shaking up your mental landscape today, {name}. An old belief or assumption gets challenged — and that's a good thing. Let the new information in. By evening, you'll see a situation with fresh eyes, and the path forward will feel obvious."
+  ],
+  Water: [
+    "Your intuition is unusually sharp today, {name}. Pay attention to gut feelings, fleeting images, and dream fragments — they're messages from your subconscious that are cosmically amplified. An emotional conversation clears the air with someone you care about. Let vulnerability be your strength.",
+    "Today's energy invites you to go inward, {name}. The answers you're seeking aren't in the external world right now — they're in the quiet space within. A creative pursuit or journaling session could unlock a profound insight. Trust what surfaces; your emotional wisdom is speaking.",
+    "The moon's influence on your sign today brings heightened sensitivity, {name}. Rather than shielding yourself from it, let yourself feel deeply. This emotional depth is your source of power. A connection with someone who truly understands you brings comfort and clarity."
+  ]
+};
+
+const TAROT_CARDS = [
+  {name:'The Fool',symbol:'\u{1F0A0}',numeral:'0',meaning:'New beginnings, spontaneity, and a leap of faith. The universe is inviting you to trust the journey even without seeing the destination. Embrace the unknown.'},
+  {name:'The Magician',symbol:'\u2728',numeral:'I',meaning:'You have all the tools you need. This card signals manifestation power at its peak. Focus your intention and watch reality bend toward your will.'},
+  {name:'The High Priestess',symbol:'\u{1F319}',numeral:'II',meaning:'Trust your intuition. Hidden knowledge is surfacing. Be still, listen to the whispers of your subconscious — the answers are already within you.'},
+  {name:'The Empress',symbol:'\u{1F33F}',numeral:'III',meaning:'Abundance, creativity, and nurturing energy surround you. This is a time of growth — in relationships, projects, or self-expression. Let beauty in.'},
+  {name:'The Emperor',symbol:'\u{1F451}',numeral:'IV',meaning:'Structure, authority, and disciplined action. It\'s time to take charge of a situation with confidence. Build something that lasts.'},
+  {name:'The Hierophant',symbol:'\u{1F4DC}',numeral:'V',meaning:'Tradition, wisdom, and spiritual guidance. Seek counsel from a mentor or established system. Sometimes the well-worn path holds the deepest truths.'},
+  {name:'The Lovers',symbol:'\u{1F495}',numeral:'VI',meaning:'A meaningful choice in love or values. This card asks you to align your actions with your heart. Authenticity deepens every connection.'},
+  {name:'The Chariot',symbol:'\u26A1',numeral:'VII',meaning:'Victory through willpower and determination. You\'re being called to push through obstacles with focused intent. The momentum is yours — claim it.'},
+  {name:'Strength',symbol:'\u{1F981}',numeral:'VIII',meaning:'Quiet courage and inner power. This isn\'t about force — it\'s about the strength to remain compassionate and steady when everything is chaotic.'},
+  {name:'The Hermit',symbol:'\u{1F56F}',numeral:'IX',meaning:'Solitude as sanctuary. Withdraw from the noise to find your truth. The answers you seek require stillness and introspection.'},
+  {name:'Wheel of Fortune',symbol:'\u2638',numeral:'X',meaning:'Cycles are turning. Change is inevitable and divinely timed. What goes down must come up. Trust the rhythm of the universe.'},
+  {name:'Justice',symbol:'\u2696',numeral:'XI',meaning:'Truth, fairness, and karmic balance. Decisions made now carry weight. Act with integrity — the scales are watching.'},
+  {name:'The Hanged Man',symbol:'\u{1F503}',numeral:'XII',meaning:'Surrender and shift perspective. What seems like a pause is actually profound transformation. Let go of control to gain true insight.'},
+  {name:'Death',symbol:'\u{1F3F4}',numeral:'XIII',meaning:'Transformation, not ending. Something must close for something greater to open. Release what no longer serves you with grace.'},
+  {name:'Temperance',symbol:'\u{1F54A}',numeral:'XIV',meaning:'Balance, patience, and divine timing. Blend opposing forces into harmony. The middle path holds the magic right now.'},
+  {name:'The Devil',symbol:'\u{1F525}',numeral:'XV',meaning:'Examine your attachments. What patterns or pleasures have become chains? Awareness is the first step to liberation. You have more power than you think.'},
+  {name:'The Tower',symbol:'\u{1F329}',numeral:'XVI',meaning:'Sudden upheaval that clears the way for truth. What crumbles wasn\'t built on solid ground. The destruction is a gift in disguise.'},
+  {name:'The Star',symbol:'\u2B50',numeral:'XVII',meaning:'Hope, inspiration, and cosmic alignment. After the storm comes this radiant calm. Trust that you are exactly where you need to be. Healing is here.'},
+  {name:'The Moon',symbol:'\u{1F315}',numeral:'XVIII',meaning:'Illusions, fears, and the subconscious realm. Not everything is as it appears. Navigate with intuition, not logic. The truth reveals itself in time.'},
+  {name:'The Sun',symbol:'\u2600',numeral:'XIX',meaning:'Joy, success, and vitality. This is your moment to shine. Radiate confidence, celebrate your wins, and let optimism guide your next move.'},
+  {name:'Judgement',symbol:'\u{1F4EF}',numeral:'XX',meaning:'A calling to rise. Evaluate your past without judgment, embrace lessons learned, and step into your highest purpose. Rebirth awaits.'},
+  {name:'The World',symbol:'\u{1F30D}',numeral:'XXI',meaning:'Completion, wholeness, and fulfillment. A major cycle reaches its perfect conclusion. Celebrate — then prepare for the next magnificent chapter.'}
+];
+
+// Mercury Retrograde 2026 dates (approximate)
+const RETROGRADES_2026 = [
+  {start:new Date(2026,2,2),end:new Date(2026,2,25),sign:'Pisces'},
+  {start:new Date(2026,5,29),end:new Date(2026,6,23),sign:'Cancer'},
+  {start:new Date(2026,9,24),end:new Date(2026,10,14),sign:'Scorpio'}
+];
+
+// ===== STAR BACKGROUND =====
+(function initStars(){
+  const c=document.getElementById('starsCanvas'),ctx=c.getContext('2d');
+  let w,h,stars=[];
+  function resize(){w=c.width=window.innerWidth;h=c.height=window.innerHeight;stars=[];for(let i=0;i<200;i++)stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+.3,a:Math.random(),s:Math.random()*.0015+.0005})}
+  function draw(){ctx.clearRect(0,0,w,h);stars.forEach(s=>{s.a+=s.s;const o=.3+Math.abs(Math.sin(s.a))*.7;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${o})`;ctx.fill()});requestAnimationFrame(draw)}
+  resize();draw();window.addEventListener('resize',resize)
+})();
+
+// ===== NAVIGATION =====
+document.querySelectorAll('nav button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(btn.dataset.section).classList.add('active');
+  })
+});
+
+// ===== BIRTH CHART =====
+function getSunSign(month,day){
+  const cutoffs=[[1,20],[2,19],[3,20],[4,20],[5,21],[6,21],[7,22],[8,23],[9,23],[10,23],[11,22],[12,21]];
+  const idx=month-1;
+  if(day<=cutoffs[idx][1]) return idx===0?11:idx-1;
+  return idx;
+}
+
+function getMoonSign(date,time){
+  // Approximate moon sign from lunar cycle (synodic period ~29.53 days)
+  const ref=new Date(2000,0,6,18,14); // known new moon
+  const diff=(date.getTime()-ref.getTime())/86400000;
+  const cycle=diff%29.53;
+  const idx=Math.floor((cycle/29.53)*12)%12;
+  // Offset by birth time for variation
+  const h=parseInt(time.split(':')[0])||12;
+  return (idx+Math.floor(h/8))%12;
+}
+
+function getRising(date,time){
+  // Approximate: rising sign changes every ~2 hours, offset by birth date
+  const h=parseInt(time.split(':')[0])||12;
+  const m=parseInt(time.split(':')[1])||0;
+  const totalMins=h*60+m;
+  const signFromTime=Math.floor(totalMins/120)%12;
+  const month=date.getMonth();
+  return (signFromTime+month)%12;
+}
+
+function calculateBirthChart(){
+  const dateStr=document.getElementById('birthDate').value;
+  const time=document.getElementById('birthTime').value;
+  if(!dateStr)return;
+  const date=new Date(dateStr+'T12:00:00');
+  const month=date.getMonth()+1;
+  const day=date.getDate();
+
+  const sun=getSunSign(month,day);
+  const moon=getMoonSign(date,time||'12:00');
+  const rising=getRising(date,time||'12:00');
+
+  const big3=[
+    {label:'Sun Sign',sign:SIGNS[sun],desc:'Your core identity, ego, and life purpose. This is the essence of who you are.'},
+    {label:'Moon Sign',sign:SIGNS[moon],desc:'Your emotional inner world, instincts, and subconscious needs. How you feel and nurture.'},
+    {label:'Rising Sign',sign:SIGNS[rising],desc:'Your outer persona, first impressions, and how the world perceives you.'}
+  ];
+
+  const container=document.getElementById('big3Cards');
+  container.innerHTML=big3.map(b=>`
+    <div class="sign-card">
+      <div class="sign-label">${b.label}</div>
+      <div class="sign-symbol">${b.sign.symbol}</div>
+      <div class="sign-name">${b.sign.name}</div>
+      <div style="font-size:.75rem;color:var(--text3);margin-top:.25rem">${b.sign.dates} &bull; ${b.sign.element} &bull; Ruled by ${b.sign.ruler}</div>
+      <div class="sign-desc">${b.desc}</div>
+      <div style="display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;margin-top:.75rem">
+        ${b.sign.traits.map(t=>`<span style="background:var(--bg);padding:.2rem .6rem;border-radius:50px;font-size:.7rem;color:${ELEMENT_COLORS[b.sign.element]}">${t}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('birthChartResult').style.display='block';
+  drawWheel(sun,moon,rising);
+  document.getElementById('birthChartResult').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function drawWheel(sun,moon,rising){
+  const c=document.getElementById('wheelCanvas'),ctx=c.getContext('2d');
+  const cx=280,cy=280,r=240,r2=180,r3=140;
+  ctx.clearRect(0,0,560,560);
+
+  // Outer ring segments
+  for(let i=0;i<12;i++){
+    const a1=(i*30-90)*Math.PI/180;
+    const a2=((i+1)*30-90)*Math.PI/180;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a1,a2);ctx.closePath();
+    const el=SIGNS[i].element;
+    const colors={Fire:'rgba(239,68,68,.15)',Earth:'rgba(34,197,94,.12)',Air:'rgba(96,165,250,.12)',Water:'rgba(34,211,238,.12)'};
+    ctx.fillStyle=colors[el];ctx.fill();
+    ctx.strokeStyle='rgba(139,92,246,.2)';ctx.lineWidth=1;ctx.stroke();
+
+    // Sign symbol
+    const mid=(a1+a2)/2;
+    const tx=cx+Math.cos(mid)*(r-30);
+    const ty=cy+Math.sin(mid)*(r-30);
+    ctx.font='20px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='rgba(212,168,67,.7)';ctx.fillText(SIGNS[i].symbol,tx,ty);
+  }
+
+  // Inner circles
+  ctx.beginPath();ctx.arc(cx,cy,r2,0,Math.PI*2);ctx.strokeStyle='rgba(139,92,246,.15)';ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,r3,0,Math.PI*2);ctx.strokeStyle='rgba(139,92,246,.1)';ctx.stroke();
+
+  // Planet markers
+  const planets=[
+    {idx:sun,label:'\u2609',color:'#f0c75e',name:'Sun'},
+    {idx:moon,label:'\u263D',color:'#e0e0f0',name:'Moon'},
+    {idx:rising,label:'AC',color:'#a78bfa',name:'Rising'}
+  ];
+  planets.forEach(p=>{
+    const a=(p.idx*30+15-90)*Math.PI/180;
+    const px=cx+Math.cos(a)*r2;
+    const py=cy+Math.sin(a)*r2;
+    ctx.beginPath();ctx.arc(px,py,14,0,Math.PI*2);
+    ctx.fillStyle=p.color;ctx.globalAlpha=.3;ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.stroke();
+    ctx.font='bold 14px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle=p.color;ctx.fillText(p.label,px,py);
+  });
+
+  // Center
+  ctx.beginPath();ctx.arc(cx,cy,25,0,Math.PI*2);
+  ctx.fillStyle='rgba(10,10,26,.8)';ctx.fill();
+  ctx.strokeStyle='rgba(212,168,67,.3)';ctx.lineWidth=1;ctx.stroke();
+  ctx.font='16px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(212,168,67,.5)';ctx.fillText('\u2726',cx,cy);
+}
+
+// ===== DAILY HOROSCOPE =====
+(function initHoroscope(){
+  const grid=document.getElementById('horoscopeGrid');
+  grid.innerHTML=SIGNS.map((s,i)=>`
+    <div class="sign-btn" onclick="showHoroscope(${i})" id="hSign${i}">
+      <span class="emoji">${s.symbol}</span>
+      <span class="name">${s.name}</span>
+    </div>
+  `).join('');
+})();
+
+function showHoroscope(idx){
+  document.querySelectorAll('.sign-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('hSign'+idx).classList.add('selected');
+  const sign=SIGNS[idx];
+  const templates=HOROSCOPE_TEMPLATES[sign.element];
+  // Deterministic daily pick based on date + sign
+  const today=new Date();
+  const seed=today.getFullYear()*10000+today.getMonth()*100+today.getDate()+idx;
+  const pick=seed%templates.length;
+  const reading=templates[pick].replace(/{name}/g,sign.name);
+
+  // Generate lucky items
+  const luckyNum=((seed*7)%42)+1;
+  const luckyNum2=((seed*13)%42)+1;
+  const colors=['Crimson','Gold','Silver','Emerald','Sapphire','Amethyst','Coral','Ivory','Obsidian','Rose'];
+  const luckyColor=colors[seed%colors.length];
+  const moods=['Inspired','Reflective','Energized','Calm','Ambitious','Creative','Social','Focused'];
+  const mood=moods[(seed*3)%moods.length];
+
+  document.getElementById('horoscopeResult').style.display='block';
+  document.getElementById('horoscopeReading').innerHTML=`
+    <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem">
+      <span style="font-size:2.5rem">${sign.symbol}</span>
+      <div>
+        <div style="font-size:1.1rem;font-weight:700;color:var(--gold)">${sign.name}</div>
+        <div style="font-size:.75rem;color:var(--text3)">${today.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div>
+      </div>
+    </div>
+    <p>${reading}</p>
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:1.25rem;padding-top:1rem;border-top:1px solid rgba(139,92,246,.1)">
+      <div><span style="color:var(--text3);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em">Lucky Numbers</span><div style="color:var(--gold);font-weight:600">${luckyNum}, ${luckyNum2}</div></div>
+      <div><span style="color:var(--text3);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em">Color</span><div style="color:var(--gold);font-weight:600">${luckyColor}</div></div>
+      <div><span style="color:var(--text3);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em">Mood</span><div style="color:var(--gold);font-weight:600">${mood}</div></div>
+    </div>
+  `;
+  document.getElementById('horoscopeResult').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ===== COMPATIBILITY =====
+(function initCompat(){
+  const opts=SIGNS.map((s,i)=>`<option value="${i}">${s.symbol} ${s.name}</option>`).join('');
+  document.getElementById('compatSign1').innerHTML=opts;
+  document.getElementById('compatSign2').innerHTML=opts;
+  document.getElementById('compatSign2').selectedIndex=4;
+})();
+
+function checkCompatibility(){
+  const i=+document.getElementById('compatSign1').value;
+  const j=+document.getElementById('compatSign2').value;
+  const score=COMPAT[i][j];
+  const s1=SIGNS[i],s2=SIGNS[j];
+
+  const sameElement=s1.element===s2.element;
+  const elements=[s1.element,s2.element].sort().join('-');
+  const elementCompat={
+    'Air-Fire':'Your elements fan each other\'s flames — exciting, passionate, and full of forward motion.',
+    'Earth-Water':'A deeply nourishing bond. Water feeds Earth\'s growth while Earth gives Water stability.',
+    'Air-Water':'An intellectual meets emotional dynamic. Requires effort but creates beautiful depth when balanced.',
+    'Earth-Fire':'A push-pull of stability and spontaneity. You challenge each other to grow beyond comfort zones.',
+    'Air-Earth':'Different wavelengths — one lives in ideas, the other in reality. Complementary when patient.',
+    'Fire-Water':'Steam! Intense chemistry but emotional misfires are common. Passion is never the problem.'
+  };
+  const elemDesc=sameElement
+    ? `Both ${s1.element} signs — you speak the same elemental language. There\'s instant understanding but watch for amplifying each other\'s shadows.`
+    : elementCompat[elements]||'A unique cosmic pairing with its own special magic.';
+
+  let level,levelColor;
+  if(score>=85){level='Cosmic Soulmates';levelColor='#22c55e'}
+  else if(score>=70){level='Strong Attraction';levelColor='#a78bfa'}
+  else if(score>=55){level='Interesting Dynamic';levelColor='#f0c75e'}
+  else if(score>=40){level='Growth Opportunity';levelColor='#f97316'}
+  else{level='Challenging Match';levelColor='#ef4444'}
+
+  // Category scores (seeded)
+  const seed=i*12+j+new Date().getFullYear();
+  const romance=Math.min(100,Math.max(20,score+((seed*7)%21)-10));
+  const friendship=Math.min(100,Math.max(20,score+((seed*11)%21)-10));
+  const communication=Math.min(100,Math.max(20,score+((seed*13)%21)-10));
+  const trust=Math.min(100,Math.max(20,score+((seed*17)%21)-10));
+
+  document.getElementById('compatResult').style.display='block';
+  document.getElementById('compatResult').innerHTML=`
+    <div class="card" style="text-align:center">
+      <div style="display:flex;justify-content:center;align-items:center;gap:1.5rem;margin-bottom:1rem">
+        <div><div style="font-size:3rem">${s1.symbol}</div><div style="color:var(--gold);font-weight:600">${s1.name}</div></div>
+        <div style="font-size:1.5rem;color:var(--pink)">&hearts;</div>
+        <div><div style="font-size:3rem">${s2.symbol}</div><div style="color:var(--gold);font-weight:600">${s2.name}</div></div>
+      </div>
+      <div style="font-size:3rem;font-weight:800;color:${levelColor}">${score}%</div>
+      <div style="font-size:1rem;font-weight:600;color:${levelColor};margin-bottom:.5rem">${level}</div>
+      <div class="compat-meter"><div class="compat-fill" style="width:${score}%"></div></div>
+      <p style="color:var(--text2);font-size:.9rem;margin-top:1rem">${elemDesc}</p>
+    </div>
+    <div class="card-grid">
+      ${[['Romance',romance,'#ec4899'],['Friendship',friendship,'#a78bfa'],['Communication',communication,'#3b82f6'],['Trust',trust,'#22c55e']].map(([label,val,col])=>`
+        <div class="card" style="text-align:center">
+          <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3)">${label}</div>
+          <div style="font-size:1.8rem;font-weight:700;color:${col};margin:.5rem 0">${val}%</div>
+          <div class="compat-meter"><div class="compat-fill" style="width:${val}%;background:${col}"></div></div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="cta-banner">
+      <h3>Get the full compatibility report</h3>
+      <p>Our detailed love compatibility ebooks cover communication styles, conflict resolution, intimacy, and long-term potential for every sign pairing.</p>
+      <div class="cta-links">
+        <a href="https://starwitnessdigital.gumroad.com" target="_blank" rel="noopener" class="btn btn-primary">Get Full Report</a>
+      </div>
+    </div>
+  `;
+  document.getElementById('compatResult').scrollIntoView({behavior:'smooth',block:'start'});
+  // Animate meters
+  setTimeout(()=>{document.querySelectorAll('#compatResult .compat-fill').forEach(el=>{const w=el.style.width;el.style.width='0';requestAnimationFrame(()=>{el.style.width=w})})},50);
+}
+
+// ===== MERCURY RETROGRADE =====
+(function initMercury(){
+  const now=new Date();
+  let currentRetro=null,nextRetro=null;
+  for(const r of RETROGRADES_2026){
+    if(now>=r.start&&now<=r.end){currentRetro=r;break}
+    if(now<r.start){nextRetro=r;break}
+  }
+
+  const statusEl=document.getElementById('retroStatus');
+  if(currentRetro){
+    const daysLeft=Math.ceil((currentRetro.end-now)/86400000);
+    statusEl.innerHTML=`
+      <div class="retro-badge retro-danger animate-pulse">&#x26A0; Mercury is Retrograde in ${currentRetro.sign}</div>
+      <div class="countdown">${daysLeft} days</div>
+      <div class="countdown-label">until Mercury goes direct</div>
+      <p style="color:var(--text2);font-size:.85rem;margin-top:1rem;max-width:500px;margin-left:auto;margin-right:auto">
+        Mercury retrograde in ${currentRetro.sign} is asking you to slow down, revisit, and revise. Avoid signing contracts, starting new projects, or making major tech purchases if possible. Focus on reflection and reconnection.
+      </p>
+    `;
+  } else if(nextRetro){
+    const daysUntil=Math.ceil((nextRetro.start-now)/86400000);
+    statusEl.innerHTML=`
+      <div class="retro-badge retro-safe">&#x2705; Mercury is Direct — All Clear</div>
+      <div class="countdown">${daysUntil} days</div>
+      <div class="countdown-label">until next retrograde</div>
+      <p style="color:var(--text2);font-size:.85rem;margin-top:1rem;max-width:500px;margin-left:auto;margin-right:auto">
+        Mercury is moving forward. This is a green light for signing contracts, launching projects, making big purchases, and having important conversations. Make the most of it!
+      </p>
+    `;
+  } else {
+    statusEl.innerHTML=`
+      <div class="retro-badge retro-safe">&#x2705; Mercury is Direct — All Clear</div>
+      <p style="color:var(--text2);font-size:.85rem;margin-top:1rem">No more retrogrades this year. Smooth sailing ahead!</p>
+    `;
+  }
+
+  document.getElementById('retroSchedule').innerHTML=`
+    <div class="card-title">&#x1F4C5; 2026 Mercury Retrograde Schedule</div>
+    <div style="display:grid;gap:.75rem;margin-top:.5rem">
+      ${RETROGRADES_2026.map(r=>{
+        const isActive=now>=r.start&&now<=r.end;
+        const isPast=now>r.end;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:.75rem 1rem;background:${isActive?'rgba(244,63,94,.1)':isPast?'rgba(107,107,141,.1)':'rgba(139,92,246,.05)'};border-radius:var(--radius-sm);border:1px solid ${isActive?'rgba(244,63,94,.2)':'rgba(139,92,246,.1)'}">
+          <div>
+            <div style="font-weight:600;color:${isActive?'var(--rose)':isPast?'var(--text3)':'var(--text)'}">${r.start.toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${r.end.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
+            <div style="font-size:.8rem;color:var(--text3)">In ${r.sign}</div>
+          </div>
+          <div style="font-size:.75rem;padding:.3rem .75rem;border-radius:50px;${isActive?'background:rgba(244,63,94,.15);color:var(--rose)':isPast?'background:rgba(107,107,141,.15);color:var(--text3)':'background:rgba(139,92,246,.1);color:var(--purple2)'}">${isActive?'Active':isPast?'Complete':'Upcoming'}</div>
+        </div>`
+      }).join('')}
+    </div>
+  `;
+})();
+
+// ===== MOON PHASE =====
+(function initMoon(){
+  const now=new Date();
+  const refNew=new Date(2000,0,6,18,14);
+  const daysSinceNew=(now-refNew)/86400000;
+  const cycle=((daysSinceNew%29.53)+29.53)%29.53;
+  const illumination=.5*(1-Math.cos(2*Math.PI*cycle/29.53));
+  const illPct=Math.round(illumination*100);
+
+  let phaseName,phaseDesc,phaseIcon;
+  if(cycle<1.85){phaseName='New Moon';phaseIcon='\u{1F311}';phaseDesc='A time for setting intentions, planting seeds, and beginning new projects. The slate is clean — what will you create?'}
+  else if(cycle<7.38){phaseName='Waxing Crescent';phaseIcon='\u{1F312}';phaseDesc='Your intentions are taking root. Nurture your plans with action. This is a time for hope, faith, and building momentum.'}
+  else if(cycle<9.23){phaseName='First Quarter';phaseIcon='\u{1F313}';phaseDesc='A decision point. Challenges arise to test your commitment. Push through resistance — your determination shapes the outcome.'}
+  else if(cycle<12.91){phaseName='Waxing Gibbous';phaseIcon='\u{1F314}';phaseDesc='Refine and adjust. Your vision is almost fully formed. Pay attention to details and make course corrections before the climax.'}
+  else if(cycle<16.61){phaseName='Full Moon';phaseIcon='\u{1F315}';phaseDesc='Illumination and culmination. Emotions run high, truths are revealed, and results become visible. Celebrate and release what no longer serves you.'}
+  else if(cycle<20.29){phaseName='Waning Gibbous';phaseIcon='\u{1F316}';phaseDesc='Gratitude and sharing. Harvest the wisdom of this cycle. Teach, mentor, and distribute what you\'ve gained.'}
+  else if(cycle<22.14){phaseName='Last Quarter';phaseIcon='\u{1F317}';phaseDesc='Release and forgive. Let go of habits, relationships, or beliefs that held you back this cycle. Make space for what\'s coming.'}
+  else if(cycle<27.67){phaseName='Waning Crescent';phaseIcon='\u{1F318}';phaseDesc='Rest, reflect, and surrender. The cycle is ending. Honor what was and prepare for rebirth. This is sacred stillness.'}
+  else{phaseName='New Moon';phaseIcon='\u{1F311}';phaseDesc='A time for setting intentions, planting seeds, and beginning new projects. The slate is clean — what will you create?'}
+
+  // Draw moon
+  const display=document.getElementById('moonDisplay');
+  display.innerHTML=`
+    <div style="position:relative;width:160px;height:160px">
+      <canvas id="moonCanvas" width="320" height="320" style="width:160px;height:160px"></canvas>
+    </div>
+    <div class="moon-phase-name">${phaseIcon} ${phaseName}</div>
+    <div class="moon-illumination">${illPct}% illuminated &bull; Day ${Math.floor(cycle)} of 29</div>
+  `;
+
+  const mc=document.getElementById('moonCanvas'),mctx=mc.getContext('2d');
+  const mcx=160,mcy=160,mr=130;
+  // Moon body
+  mctx.beginPath();mctx.arc(mcx,mcy,mr,0,Math.PI*2);
+  const grad=mctx.createRadialGradient(mcx-20,mcy-20,20,mcx,mcy,mr);
+  grad.addColorStop(0,'#f0f0e8');grad.addColorStop(.7,'#d4d4c8');grad.addColorStop(1,'#a0a090');
+  mctx.fillStyle=grad;mctx.fill();
+  // Craters
+  [[mcx-30,mcy-40,15,.08],[mcx+40,mcy+20,20,.06],[mcx-10,mcy+50,12,.07],[mcx+25,mcy-25,8,.05]].forEach(([x,y,r,a])=>{
+    mctx.beginPath();mctx.arc(x,y,r,0,Math.PI*2);mctx.fillStyle=`rgba(100,100,90,${a})`;mctx.fill();
+  });
+  // Shadow overlay
+  const phase=cycle/29.53;
+  mctx.save();mctx.beginPath();mctx.arc(mcx,mcy,mr,0,Math.PI*2);mctx.clip();
+  if(phase<0.5){
+    const shadowX=mcx+mr*2*(1-phase*2-0.5);
+    mctx.beginPath();mctx.ellipse(mcx,mcy,Math.abs(mr*(1-phase*4)),mr,0,Math.PI*1.5,Math.PI*.5);
+    if(phase<0.25){
+      mctx.arc(mcx,mcy,mr,Math.PI*.5,Math.PI*1.5);
+    }else{
+      mctx.arc(mcx,mcy,mr,Math.PI*.5,Math.PI*1.5,true);
+    }
+    mctx.fillStyle='rgba(10,10,26,.85)';mctx.fill();
+  }else{
+    const p2=phase-0.5;
+    mctx.beginPath();mctx.ellipse(mcx,mcy,Math.abs(mr*(1-p2*4)),mr,0,Math.PI*1.5,Math.PI*.5);
+    if(p2<0.25){
+      mctx.arc(mcx,mcy,mr,Math.PI*.5,Math.PI*1.5,true);
+    }else{
+      mctx.arc(mcx,mcy,mr,Math.PI*.5,Math.PI*1.5);
+    }
+    mctx.fillStyle='rgba(10,10,26,.85)';mctx.fill();
+  }
+  mctx.restore();
+  // Glow
+  mctx.beginPath();mctx.arc(mcx,mcy,mr+8,0,Math.PI*2);
+  const glow=mctx.createRadialGradient(mcx,mcy,mr-5,mcx,mcy,mr+15);
+  glow.addColorStop(0,'rgba(240,240,232,0)');glow.addColorStop(.5,`rgba(240,240,232,${illumination*.15})`);glow.addColorStop(1,'rgba(240,240,232,0)');
+  mctx.fillStyle=glow;mctx.fill();
+
+  document.getElementById('moonDetails').innerHTML=`
+    <div class="card-title">&#x2728; Lunar Guidance</div>
+    <p style="color:var(--text2);font-size:.9rem;line-height:1.7">${phaseDesc}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem;margin-top:1.25rem">
+      <div style="background:var(--bg2);padding:.75rem;border-radius:var(--radius-sm);text-align:center">
+        <div style="font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em">Element</div>
+        <div style="color:var(--cyan);font-weight:600;margin-top:.25rem">${cycle<7.38?'Earth':cycle<14.76?'Water':cycle<22.14?'Fire':'Air'}</div>
+      </div>
+      <div style="background:var(--bg2);padding:.75rem;border-radius:var(--radius-sm);text-align:center">
+        <div style="font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em">Energy</div>
+        <div style="color:var(--purple2);font-weight:600;margin-top:.25rem">${cycle<14.76?'Building':'Releasing'}</div>
+      </div>
+      <div style="background:var(--bg2);padding:.75rem;border-radius:var(--radius-sm);text-align:center">
+        <div style="font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em">Best For</div>
+        <div style="color:var(--gold);font-weight:600;margin-top:.25rem">${cycle<1.85?'Intentions':cycle<7.38?'Action':cycle<14.76?'Persistence':cycle<16.61?'Celebration':cycle<22.14?'Sharing':'Letting Go'}</div>
+      </div>
+    </div>
+  `;
+})();
+
+// ===== TAROT =====
+let tarotDrawn=false;
+function drawTarot(){
+  if(tarotDrawn)return;
+  tarotDrawn=true;
+  const today=new Date();
+  const seed=today.getFullYear()*10000+today.getMonth()*100+today.getDate();
+  const idx=seed%TAROT_CARDS.length;
+  const card=TAROT_CARDS[idx];
+
+  document.getElementById('tarotSymbol').textContent=card.symbol;
+  document.getElementById('tarotName').innerHTML=`${card.numeral} &mdash; ${card.name}`;
+  document.getElementById('tarotMeaning').textContent=card.meaning;
+  document.getElementById('tarotInner').classList.add('flipped');
+}
+
+function resetTarot(){
+  tarotDrawn=false;
+  document.getElementById('tarotInner').classList.remove('flipped');
+  // Randomize next draw
+  const cards=TAROT_CARDS;
+  const idx=Math.floor(Math.random()*cards.length);
+  const card=cards[idx];
+  setTimeout(()=>{
+    document.getElementById('tarotSymbol').textContent=card.symbol;
+    document.getElementById('tarotName').innerHTML=`${card.numeral} &mdash; ${card.name}`;
+    document.getElementById('tarotMeaning').textContent=card.meaning;
+  },400);
+}
+
+// ===== ANALYTICS EVENT HELPER (placeholder) =====
+function trackEvent(category,action,label){
+  // Uncomment when GA is connected:
+  // gtag('event',action,{event_category:category,event_label:label});
+  console.log(`[Analytics] ${category} / ${action} / ${label}`);
+}
+
+// Track nav clicks
+document.querySelectorAll('nav button').forEach(btn=>{
+  btn.addEventListener('click',()=>trackEvent('Navigation','tab_click',btn.dataset.section));
+});
+</script>
+</body>
+</html>
